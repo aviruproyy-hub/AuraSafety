@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String             @id @default(uuid())
+  email             String             @unique
+  name              String?
+  phone             String?            @unique
+  bloodGroup        String?
+  allergies         String?
+  conditions        String?
+  organDonor        Boolean            @default(false)
+  vehicleMake       String?
+  vehicleModel      String?
+  vehicleColor      String?
+  vehicleReg        String?
+  insuranceInfo     String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  emergencyContacts EmergencyContact[]
+  trips             Trip[]
+  crashEvents       CrashEvent[]
+}
+
+model EmergencyContact {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  priority  Int      @default(1)
+  createdAt DateTime @default(now())
+}
+
+model Trip {
+  id          String       @id @default(uuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startTime   DateTime     @default(now())
+  endTime     DateTime?
+  routeGps    Json?        // Stores array of {lat, lng, timestamp}
+  distance    Float?       // in km
+  crashEvents CrashEvent[]
+}
+
+model CrashEvent {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId      String?
+  trip        Trip?    @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  timestamp   DateTime @default(now())
+  lat         Float
+  lng         Float
+  address     String?
+  severity    String   // "MINOR", "MODERATE", "SEVERE", "MANUAL"
+  peakG       Float?
+  sensorData  Json?    // Snapshot of accelerometer/gyroscope/speed
+  alertStatus String   @default("PENDING") // "PENDING", "SENT", "CANCELLED", "FAILED"
+  alertLogs   AlertLog[]
+}
+
+model AlertLog {
+  id             String     @id @default(uuid())
+  crashEventId   String
+  crashEvent     CrashEvent @relation(fields: [crashEventId], references: [id], onDelete: Cascade)
+  contactId      String?    // Null if sent to emergency services
+  channel        String     // "SMS", "EMAIL", "CALL"
+  sentAt         DateTime   @default(now())
+  deliveryStatus String     // "SUCCESS", "FAILED"
+}

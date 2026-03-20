@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="AuraSafety live monitoring — drowsiness and crash detection dashboard.">
+    <title>AuraSafety — Monitor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <!-- ── Loading Screen ──────────────────────── -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading AuraSafety AI…</div>
+    </div>
+
+    <div class="monitor-page">
+        <!-- ── Top Bar ─────────────────────────────── -->
+        <div class="top-bar">
+            <a href="/" class="top-bar-brand">
+                <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="12" stroke="#00e5ff" stroke-width="2" fill="none" />
+                    <circle cx="14" cy="14" r="3" fill="#00e5ff" />
+                </svg>
+                AuraSafety
+            </a>
+            <div id="statusBadge" class="top-bar-status status-calib">Initializing</div>
+            <div class="top-bar-actions">
+                <button id="btnToggleDash" class="top-bar-btn" title="Toggle dashboard">📊</button>
+                <button id="btnToggleCrash" class="top-bar-btn" title="Toggle crash panel">🛡️</button>
+                <button id="btnSettings" class="top-bar-btn" title="Settings">⚙️</button>
+            </div>
+        </div>
+
+        <!-- ── Main Content ────────────────────────── -->
+        <div class="monitor-content">
+            <!-- Camera Area -->
+            <div class="camera-container">
+                <video id="cameraFeed" autoplay playsinline muted></video>
+                <canvas id="overlayCanvas"></canvas>
+
+                <!-- Camera Placeholder -->
+                <div id="cameraPlaceholder" class="camera-placeholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.5">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <p>Camera access required</p>
+                    <button id="btnStartCamera" class="btn btn-primary" style="margin-top: 0.5rem;">Enable
+                        Camera</button>
+                </div>
+
+                <!-- Drowsy Flash Overlay -->
+                <div id="drowsyFlash" class="drowsy-flash"></div>
+
+                <!-- Calibration Overlay -->
+                <div id="calibOverlay" class="calib-overlay hidden">
+                    <div class="calib-ring">
+                        <svg viewBox="0 0 160 160">
+                            <circle class="track" cx="80" cy="80" r="74" />
+                            <circle id="calibProgress" class="progress" cx="80" cy="80" r="74" stroke-dasharray="465"
+                                stroke-dashoffset="465" />
+                        </svg>
+                        <div id="calibPercent" class="calib-percent">0%</div>
+                    </div>
+                    <div class="calib-label">Calibrating — Look at the camera</div>
+                </div>
+            </div>
+
+            <!-- ── Dashboard Sidebar ──────────────────── -->
+            <aside id="dashboard" class="dashboard">
+                <div class="dashboard-title" id="dashToggleHandle">Driver Monitor</div>
+
+                <!-- EAR -->
+                <div class="metric">
+                    <div class="metric-header">
+                        <span class="metric-label">EAR</span>
+                        <span id="earValue" class="metric-value">0.00</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div id="earBar" class="metric-bar-fill fill-green" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <!-- MAR -->
+                <div class="metric">
+                    <div class="metric-header">
+                        <span class="metric-label">MAR</span>
+                        <span id="marValue" class="metric-value">0.00</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div id="marBar" class="metric-bar-fill fill-cyan" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <!-- PERCLOS -->
+                <div class="metric">
+                    <div class="metric-header">
+                        <span class="metric-label">PERCLOS</span>
+                        <span id="perclosValue" class="metric-value">0.0%</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div id="perclosBar" class="metric-bar-fill fill-green" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <!-- Blink Rate -->
+                <div class="metric">
+                    <div class="metric-header">
+                        <span class="metric-label">Blink/min</span>
+                        <span id="blinkValue" class="metric-value">0</span>
+                    </div>
+                    <div class="metric-bar">
+                        <div id="blinkBar" class="metric-bar-fill fill-green" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <!-- Risk Gauge -->
+                <div class="risk-gauge">
+                    <div class="metric-header">
+                        <span class="metric-label">Fatigue Risk</span>
+                        <span id="riskValue" class="metric-value">0/100</span>
+                    </div>
+                    <div class="risk-bar">
+                        <div id="riskBar" class="risk-bar-fill" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <!-- Session Stats -->
+                <div class="session-stats">
+                    <div class="stat-item">
+                        <span class="metric-label">Session</span>
+                        <span id="sessionTime" class="metric-value">00:00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="metric-label">Yawns</span>
+                        <span id="yawnCount" class="metric-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="metric-label">Episodes</span>
+                        <span id="episodeCount" class="metric-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="metric-label">Blinks</span>
+                        <span id="blinkCount" class="metric-value">0</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ── Crash Detection Panel ──────────────── -->
+            <aside id="crashPanel" class="crash-panel">
+                <div class="dashboard-title">Crash Detection</div>
+
+                <div class="gforce-display">
+                    <div id="gforceValue" class="gforce-value">0.0</div>
+                    <div class="gforce-unit">G-Force</div>
+                </div>
+
+                <div class="speed-display">
+                    <div><span id="speedValue" class="speed-value">—</span></div>
+                    <div class="speed-unit">km/h</div>
+                </div>
+
+                <div class="sensor-list">
+                    <div class="sensor-item">
+                        <span id="sensorAccel" class="sensor-dot"></span> Accelerometer
+                    </div>
+                    <div class="sensor-item">
+                        <span id="sensorGyro" class="sensor-dot"></span> Gyroscope
+                    </div>
+                    <div class="sensor-item">
+                        <span id="sensorGps" class="sensor-dot"></span> GPS Speed
+                    </div>
+                    <div class="sensor-item">
+                        <span id="sensorAudio" class="sensor-dot"></span> Audio Impact
+                    </div>
+                    <div class="sensor-item">
+                        <span id="sensorLocation" class="sensor-dot"></span> Location
+                    </div>
+                </div>
+
+                <!-- Location info -->
+                <div id="locationDisplay" class="location-info" style="display:none;">
+                    <div id="locationText">Acquiring location…</div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ── SOS Panic Button ─────────────────── -->
+        <button id="sosFab" class="sos-fab">SOS</button>
+
+        <!-- ── SOS Modal ────────────────────────── -->
+        <div id="sosModal" class="modal-overlay">
+            <div class="modal">
+                <div class="modal-icon">🚨</div>
+                <h2 id="sosTitle">Crash Detected</h2>
+                <p id="sosDescription">Emergency services will be contacted automatically. Tap cancel if you are safe.
+                </p>
+
+                <div class="countdown-ring">
+                    <svg viewBox="0 0 120 120">
+                        <circle class="track" cx="60" cy="60" r="54" />
+                        <circle id="sosProgress" class="progress" cx="60" cy="60" r="54" stroke-dasharray="339.3"
+                            stroke-dashoffset="0" />
+                    </svg>
+                    <div id="sosCountdown" class="countdown-number">30</div>
+                </div>
+
+                <div id="sosLocationInfo" class="location-info">
+                    📍 Acquiring location…
+                </div>
+
+                <div class="modal-actions">
+                    <button id="btnCancelSos" class="btn btn-primary" style="font-size:1.1rem;">I'm Safe —
+                        Cancel</button>
+                    <button id="btnEmergencyCall" class="btn btn-danger">Call 112 Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Settings Modal ───────────────────── -->
+        <div id="settingsModal" class="modal-overlay">
+            <div class="modal settings-content">
+                <h2>⚙️ Settings</h2>
+
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="settingName" placeholder="Driver name">
+                </div>
+
+                <div class="form-group">
+                    <label>Emergency Contact Name</label>
+                    <input type="text" id="contactName" placeholder="e.g. Mom">
+                </div>
+                <div class="form-group">
+                    <label>Emergency Contact Phone</label>
+                    <div style="display:flex; gap:0.5rem;">
+                        <input type="tel" id="contactPhone" placeholder="+91 98765 43210" style="flex:1;">
+                        <button id="btnAddContact" class="btn btn-outline" style="padding:0.5rem 1rem;">Add</button>
+                    </div>
+                </div>
+
+                <ul id="contactList" class="contact-list"></ul>
+
+                <hr style="border:none; border-top:1px solid rgba(255,255,255,0.06); margin:1.2rem 0;">
+
+                <div class="form-group">
+                    <label>Speed Threshold (km/h) — ignore below this</label>
+                    <input type="number" id="settingSpeedThreshold" value="10" min="0" max="50">
+                </div>
+
+                <div class="form-group">
+                    <label>SOS Countdown (seconds)</label>
+                    <input type="number" id="settingCountdown" value="30" min="10" max="60">
+                </div>
+
+                <div class="modal-actions" style="margin-top:1.5rem;">
+                    <button id="btnSaveSettings" class="btn btn-primary">Save Settings</button>
+                    <button id="btnCloseSettings" class="btn btn-ghost">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Scripts ───────────────────────────── -->
+    <!-- MediaPipe Face Mesh -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"
+        crossorigin="anonymous"></script>
+
+    <!-- App Modules -->
+    <script src="/static/js/drowsiness-detection.js"></script>
+    <script src="/static/js/crash-detection.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

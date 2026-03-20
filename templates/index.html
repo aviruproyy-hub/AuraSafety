@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AuraSafety — AI-powered driver drowsiness and crash detection. Stay safe on every journey.">
+  <title>AuraSafety — Driver Safety System</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <div class="landing">
+    <!-- ── Nav ──────────────────────────────── -->
+    <nav class="nav">
+      <div class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="12" stroke="#00e5ff" stroke-width="2" fill="none"/>
+          <circle cx="14" cy="14" r="6" fill="#00e5ff" opacity="0.3"/>
+          <circle cx="14" cy="14" r="3" fill="#00e5ff"/>
+        </svg>
+        AuraSafety
+      </div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#stats">About</a></li>
+        <li><a href="/monitor">Monitor</a></li>
+      </ul>
+    </nav>
+
+    <!-- ── Hero ─────────────────────────────── -->
+    <section class="hero animate-in">
+      <div class="hero-badge">
+        <span>⚡</span> AI-Powered Safety
+      </div>
+      <h1>
+        Drive Safer with<br>
+        <span class="gradient-text">AuraSafety</span>
+      </h1>
+      <p>
+        Real-time drowsiness monitoring and crash detection powered by AI — running entirely on your phone. No cloud, no data leaks, just protection.
+      </p>
+      <div class="hero-actions">
+        <a href="/monitor" class="btn btn-primary">Start Monitoring</a>
+        <a href="#features" class="btn btn-outline">Learn More</a>
+      </div>
+    </section>
+
+    <!-- ── Features ─────────────────────────── -->
+    <section id="features" class="features">
+      <div class="glass-card feature-card animate-in" style="animation-delay:.1s">
+        <div class="feature-icon">👁️</div>
+        <h3>Drowsiness Detection</h3>
+        <p>Tracks eye closure, blink rate, yawning, and head movement in real-time using your phone's camera and MediaPipe AI.</p>
+      </div>
+      <div class="glass-card feature-card animate-in" style="animation-delay:.2s">
+        <div class="feature-icon">🚨</div>
+        <h3>Crash Detection</h3>
+        <p>Multi-sensor crash detection using accelerometer, gyroscope, GPS speed, and audio analysis. Auto-triggers emergency SOS.</p>
+      </div>
+      <div class="glass-card feature-card animate-in" style="animation-delay:.3s">
+        <div class="feature-icon">🔒</div>
+        <h3>Privacy First</h3>
+        <p>All processing happens on your device. No video or sensor data ever leaves your phone. Zero cloud dependency.</p>
+      </div>
+      <div class="glass-card feature-card animate-in" style="animation-delay:.4s">
+        <div class="feature-icon">📊</div>
+        <h3>Fatigue Risk Score</h3>
+        <p>Composite risk score combining PERCLOS, blink rate, yawn frequency, and drowsy episodes for comprehensive fatigue assessment.</p>
+      </div>
+      <div class="glass-card feature-card animate-in" style="animation-delay:.5s">
+        <div class="feature-icon">📍</div>
+        <h3>Emergency SOS</h3>
+        <p>Automatic emergency alerts with GPS location, reverse geocoding, and one-tap calls to emergency contacts and 112.</p>
+      </div>
+      <div class="glass-card feature-card animate-in" style="animation-delay:.6s">
+        <div class="feature-icon">📱</div>
+        <h3>Works Anywhere</h3>
+        <p>Runs in any modern smartphone browser. No app install required — just open the website and start your journey safely.</p>
+      </div>
+    </section>
+
+    <!-- ── Stats ────────────────────────────── -->
+    <section id="stats" class="stats-row animate-in" style="animation-delay:.5s">
+      <div class="stat">
+        <div class="stat-value">7+</div>
+        <div class="stat-label">Detection Metrics</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">4</div>
+        <div class="stat-label">Crash Sensors</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Data Uploaded</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">&lt;1s</div>
+        <div class="stat-label">Response Time</div>
+      </div>
+    </section>
+
+    <!-- ── Footer ───────────────────────────── -->
+    <footer class="footer">
+      <p>AuraSafety &copy; 2026 — Built for safer roads.</p>
+    </footer>
+  </div>
+</body>
+</html>
